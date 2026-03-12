@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibe Check — What Kind of Developer Are You?</title>
+  <meta name="description" content="6 questions. Ruthlessly accurate results. Zero npm dependencies.">
+  <meta property="og:title" content="Vibe Check — What Kind of Developer Are You?">
+  <meta property="og:description" content="Are you a Vibe Coder, an Architecture Astronaut, or the Honest Engineer? 6 questions to find out.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Zero npm dependencies. The irony is the whole point. -->
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">vibe<span>check()</span></a>
+    <div class="nav-badge mono">0 dependencies</div>
+  </div>
+</nav>
+
+
+<div class="quiz-shell">
+  <div class="quiz-container">
+
+    <!-- Progress (hidden on landing) -->
+    <div class="progress-wrap" id="progress-wrap" style="display:none;">
+      <div class="progress-header">
+        <span id="progress-label">Question 1 of 6</span>
+        <span class="progress-step" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: LANDING
+    ══════════════════════════════════════ -->
+    <div id="screen-landing">
+      <div class="landing-badge">✦ &nbsp;diagnostic tool &nbsp;✦</div>
+      <h1 class="landing-title">
+        What kind of<br>
+        <em>developer</em> are you?
+      </h1>
+      <p class="landing-sub">
+        6 questions. Ruthlessly accurate results.
+        Presented without judgement<sup style="color:var(--red); font-size:11px;">*</sup>.
+      </p>
+      <button class="btn-start" onclick="startQuiz()">
+        Run Diagnostic &nbsp;→
+      </button>
+      <p class="landing-meta">
+        * some judgement. &nbsp;·&nbsp; ~2 minutes &nbsp;·&nbsp; 0 npm packages
+      </p>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: QUESTION
+    ══════════════════════════════════════ -->
+    <div id="screen-question" style="display:none;">
+      <div class="q-card" id="q-card">
+        <div class="q-label" id="q-label">Question 1</div>
+        <div class="q-text"  id="q-text"></div>
+        <div class="q-subtext" id="q-subtext"></div>
+        <div class="code-snippet" id="q-code" style="display:none;"></div>
+        <div class="options" id="q-options"></div>
+        <div class="q-footer">
+          <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+            Next &nbsp;→
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: RESULTS
+    ══════════════════════════════════════ -->
+    <div id="screen-results" style="display:none;">
+      <div class="q-card">
+        <div style="text-align:center; padding: 8px 0 24px;">
+          <span class="result-badge" id="result-emoji">🤖</span>
+          <div class="result-type-label">Your developer type</div>
+          <h2 class="result-name" id="result-name">—</h2>
+          <p class="result-desc" id="result-desc">—</p>
+          <div class="result-traits" id="result-traits"></div>
+        </div>
+
+        <div class="score-breakdown" id="score-breakdown"></div>
+
+        <hr class="result-divider">
+
+        <div class="result-actions">
+          <button class="btn-retry" onclick="restartQuiz()">↺ &nbsp;Retry</button>
+          <button class="btn-share" id="btn-share" onclick="shareResult()">
+            copy result
+          </button>
+        </div>
+        <p class="result-share-toast" id="share-toast"></p>
+
+        <hr class="result-divider">
+
+        <div class="cta-card">
+          <div style="font-size:13px; font-family:var(--mono); color:var(--cyan); margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;">
+            ✦ &nbsp;while you're here
+          </div>
+          <div style="font-size:16px; font-weight:700; margin-bottom:6px;">
+            The JS Framework Generator
+          </div>
+          <div style="font-size:14px; color:var(--muted); margin-bottom:14px; line-height:1.6;">
+            Generates a new JavaScript framework every time you load the page.
+            Indistinguishable from the real thing.
+          </div>
+          <a href="https://github.com/portelldx/js-framework-generator" target="_blank" rel="noopener" style="text-decoration:none;">
+            <button class="btn-fw-primary">Generate a framework &nbsp;→</button>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-copy">
+      <div>Zero npm dependencies &nbsp;·&nbsp; Zero frameworks &nbsp;·&nbsp; This is the most ironic site on the internet.</div>
+      <div style="margin-top:4px;">Results are satirical. All developer types are valid. Even the Architecture Astronaut.</div>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════════
+
+const TYPES = {
+  viber: {
+    emoji: '🎵',
+    name: 'The Vibe Coder',
+    color: 'var(--purple)',
+    desc: 'You and ChatGPT are business partners. You don\'t fully understand what you shipped last Tuesday. It\'s working. This is statistically improbable and yet here we are. You have redefined "shipping fast" as "shipping before understanding."',
+    traits: ['ChatGPT-first', 'Ship It™', 'Vibes > Docs', '"It works on my machine"', 'cargo-cult coding'],
+  },
+  archaeologist: {
+    emoji: '📦',
+    name: 'The npm Archaeologist',
+    color: 'var(--yellow)',
+    desc: 'Your node_modules folder weighs 2.3GB. You have a package that left-pads strings. You have a package that checks if a number is odd. You installed them from a Medium article in 2017. The article no longer exists. The packages still do.',
+    traits: ['847 dependencies', 'Stack Overflow 4ever', 'console.log debugging', 'node_modules/.bin', '"just one more package"'],
+  },
+  astronaut: {
+    emoji: '🚀',
+    name: 'The Architecture Astronaut',
+    color: 'var(--cyan)',
+    desc: 'Your last PR has been in review for 4 months. It redesigns the entire database schema, introduces event sourcing, CQRS, a custom DSL, and three new microservices. It is perfect. It will never merge. The business runs on an Excel spreadsheet.',
+    traits: ['Over-engineered', 'CQRS + Event Sourcing', '"We need to refactor first"', 'RFC-driven', 'The meeting about the meeting'],
+  },
+  honest: {
+    emoji: '🔧',
+    name: 'The Honest Engineer',
+    color: 'var(--green)',
+    desc: 'You google things regularly. You make mistakes and fix them. You write tests sometimes, more often than you used to. You center divs with flexbox and feel quietly competent about it. You are, without fanfare, the most quietly dangerous person in the room.',
+    traits: ['Actually ships', 'Writes tests', 'Reads the docs', 'Flexbox centering', 'git blame is a humbling mirror'],
+  },
+  nomad: {
+    emoji: '🏕️',
+    name: 'The Framework Nomad',
+    color: 'var(--orange)',
+    desc: 'You rewrote your portfolio in React, then Vue, then Svelte, then Astro, then "vanilla JS actually" (lasted 11 days), and now Next.js 15. The portfolio is still a todo app. Each rewrite was necessary. Each one taught you something. The lesson was not retained.',
+    traits: ['Always migrating', '"Have you tried Svelte?"', 'create-X-app addict', 'Changelog reader', 'The grass is always greener'],
+  },
+};
+
+const QUESTIONS = [
+  {
+    label: 'Question 1 — The Eternal Problem',
+    text: 'You need to vertically and horizontally center a div. You:',
+    subtext: 'Choose the option closest to your honest first instinct.',
+    code: `<span class="cls">.wrapper</span> {
+  <span class="cmt">/* ??? how does this even work */</span>
+}`,
+    options: [
+      { key:'A', text:'display: flex; justify-content: center; align-items: center; — typed from memory, no hesitation', type:'honest' },
+      { key:'B', text:'margin: 0 auto; — old faithful. Has it always worked? No. Has it always been tried first? Yes.', type:'archaeologist' },
+      { key:'C', text:'Google "center div css" for the 400th time. No shame. This is just how it works now.', type:'archaeologist' },
+      { key:'D', text:'Ask ChatGPT. Receive 47 lines of CSS. Paste all of it. Something somewhere is now centered.', type:'viber' },
+      { key:'E', text:'Create a <CenteredContainer> React component with direction, alignment, verticalAlignment and gapSize props, each with full TypeScript generics. Publish it to npm.', type:'astronaut' },
+    ]
+  },
+  {
+    label: 'Question 2 — The Friday Incident',
+    text: "It's Friday 4:58 PM. A bug hits production. Your reaction:",
+    subtext: 'Be honest. No one is watching.',
+    code: null,
+    options: [
+      { key:'A', text:'Reproduce it locally, find the actual root cause, push a fix with a proper test. Leave at 6:30.', type:'honest' },
+      { key:'B', text:'Roll back the deploy immediately. Create a detailed incident report for Monday-you to deal with.', type:'honest' },
+      { key:'C', text:'Add console.log("HERE 1") through console.log("HERE 14") until the culprit surrenders.', type:'archaeologist' },
+      { key:'D', text:'Copy the error into ChatGPT, deploy whatever it gives you, close Slack notifications, leave.', type:'viber' },
+      { key:'E', text:'Schedule a postmortem, a root-cause analysis, a RFC, and a working group. For next Wednesday.', type:'astronaut' },
+    ]
+  },
+  {
+    label: 'Question 3 — The Dependency Audit',
+    text: 'Approximately how many dependencies does your last project have?',
+    subtext: "Check. We'll wait.",
+    code: `<span class="kw">$</span> cat package.json | jq <span class="str">'.dependencies | length'</span>
+<span class="cmt">// ...</span>`,
+    options: [
+      { key:'A', text:'Under 15. I know what every single one does and why it\'s there.', type:'honest' },
+      { key:'B', text:'Around 40. Fine, really. Totally fine. Reasonable.', type:'honest' },
+      { key:'C', text:'~150. Create React App came with most of them. I didn\'t ask. I didn\'t read the list.', type:'archaeologist' },
+      { key:'D', text:'I have is-even. I have is-odd. Together they have 900M weekly downloads. I am not the problem.', type:'archaeologist' },
+      { key:'E', text:"I've never opened package.json. The app works. Asking questions invites regret.", type:'viber' },
+    ]
+  },
+  {
+    label: 'Question 4 — The Code Review',
+    text: 'A senior dev comments on your PR: "This works — have you considered pattern X?" You:',
+    subtext: null,
+    code: null,
+    options: [
+      { key:'A', text:'Read about pattern X, genuinely understand why it\'s better, refactor. Thank them.', type:'honest' },
+      { key:'B', text:'Reply "Good point!" Change nothing. Let the PR sit for 3 weeks. Maybe they\'ll forget.', type:'archaeologist' },
+      { key:'C', text:'Write a 400-word comment explaining, with evidence, why your approach is actually correct. Actually.', type:'astronaut' },
+      { key:'D', text:'Ask ChatGPT to generate a defence of your code. Paste it verbatim as your response.', type:'viber' },
+      { key:'E', text:"Request changes on their open PRs as a diplomatic countermeasure. The game is on.", type:'nomad' },
+    ]
+  },
+  {
+    label: 'Question 5 — The TypeScript Error',
+    text: 'You see this error. Your first instinct:',
+    subtext: null,
+    code: `<span class="err">Type 'string | undefined' is not assignable
+to type 'string'.</span>
+<span class="attr">  ts(2322)</span>
+
+<span class="cmt">// The compiler has opinions. Many of them.</span>`,
+    options: [
+      { key:'A', text:'Handle the undefined case properly. Write a test for the edge case. Move on.', type:'honest' },
+      { key:'B', text:"Add || '' at the end. Think: good enough. Don't think about it again.", type:'archaeologist' },
+      { key:'C', text:'Add as string. Make brief eye contact with the error. Look away. Deploy.', type:'viber' },
+      { key:'D', text:'Ask ChatGPT to fix it. It changes the type to any. You accept this arrangement.', type:'viber' },
+      { key:'E', text:'This is exactly why you use Zod, joi, AND a custom validation layer, AND runtime type assertions.', type:'astronaut' },
+    ]
+  },
+  {
+    label: 'Question 6 — The Commit Message',
+    text: 'Your most recent git commit message is closest to:',
+    subtext: 'git log --oneline -1',
+    code: `<span class="kw">$</span> git log --oneline -1
+<span class="cmt">...</span>`,
+    options: [
+      { key:'A', text:'feat(auth): add JWT refresh token rotation with 15-min sliding expiration window', type:'honest' },
+      { key:'B', text:'fix', type:'archaeologist' },
+      { key:'C', text:'fix for real this time', type:'archaeologist' },
+      { key:'D', text:'asdfjkl;', type:'viber' },
+      { key:'E', text:'A 200-word message generated by ChatGPT that accurately describes 3 files changed, formatted in Conventional Commits style, with breaking changes noted, longer than the diff itself.', type:'nomad' },
+    ]
+  },
+];
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+let currentQ    = 0;
+let answers     = [];   // array of type_id strings
+let selected    = null; // current selection in active question
+
+// ════════════════════════════════════════════════════════════
+//  QUIZ FLOW
+// ════════════════════════════════════════════════════════════
+function startQuiz() {
+  currentQ = 0;
+  answers  = [];
+  selected = null;
+
+  hide('screen-landing');
+  show('screen-question');
+  show('progress-wrap');
+  renderQuestion(currentQ);
+}
+
+function renderQuestion(idx) {
+  selected = null;
+  const q = QUESTIONS[idx];
+
+  // Progress
+  const pct = Math.round((idx / QUESTIONS.length) * 100);
+  qs('#progress-fill').style.width = pct + '%';
+  qs('#progress-pct').textContent   = pct + '%';
+  qs('#progress-label').textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+
+  // Content
+  qs('#q-label').textContent   = q.label;
+  qs('#q-text').textContent    = q.text;
+  qs('#q-subtext').textContent = q.subtext || '';
+
+  if (q.code) {
+    qs('#q-code').innerHTML   = q.code;
+    qs('#q-code').style.display = 'block';
+  } else {
+    qs('#q-code').style.display = 'none';
+  }
+
+  // Options
+  const container = qs('#q-options');
+  container.innerHTML = '';
+  q.options.forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-key">${opt.key}</span><span>${opt.text}</span>`;
+    btn.addEventListener('click', () => selectOption(opt.type, btn));
+    container.appendChild(btn);
+  });
+
+  // Hide next btn
+  qs('#btn-next').classList.remove('visible');
+
+  // Animate card in
+  const card = qs('#q-card');
+  card.classList.add('entering');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      card.classList.remove('entering');
+    });
+  });
+}
+
+function selectOption(typeId, btnEl) {
+  selected = typeId;
+  document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  qs('#btn-next').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!selected) return;
+  answers.push(selected);
+
+  const card = qs('#q-card');
+
+  // Animate out
+  card.classList.add('exiting');
+
+  setTimeout(() => {
+    card.classList.remove('exiting');
+    currentQ++;
+    if (currentQ >= QUESTIONS.length) {
+      showResults();
+    } else {
+      renderQuestion(currentQ);
+    }
+  }, 240);
+}
+
+// ════════════════════════════════════════════════════════════
+//  RESULTS
+// ════════════════════════════════════════════════════════════
+function showResults() {
+  // Tally
+  const counts = {};
+  answers.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+  const winner = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+  const type   = TYPES[winner];
+
+  // Update progress to 100%
+  qs('#progress-fill').style.width = '100%';
+  qs('#progress-pct').textContent  = '100%';
+  qs('#progress-label').textContent = 'Results';
+
+  // Fill result card
+  qs('#result-emoji').textContent = type.emoji;
+  qs('#result-name').textContent  = type.name;
+  qs('#result-name').style.color  = type.color;
+  qs('#result-desc').textContent  = type.desc;
+
+  const traitsEl = qs('#result-traits');
+  traitsEl.innerHTML = '';
+  type.traits.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'trait';
+    span.textContent = t;
+    traitsEl.appendChild(span);
+  });
+
+  // Score breakdown
+  const breakdownEl = qs('#score-breakdown');
+  const colors = {
+    viber: 'var(--purple)', archaeologist: 'var(--yellow)',
+    astronaut: 'var(--cyan)', honest: 'var(--green)', nomad: 'var(--orange)',
+  };
+  const labels = {
+    viber: '🎵 Vibe Coder', archaeologist: '📦 npm Archaeologist',
+    astronaut: '🚀 Architecture Astronaut', honest: '🔧 Honest Engineer', nomad: '🏕️ Framework Nomad',
+  };
+
+  let html = '<div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;">Score breakdown</div>';
+  Object.entries(labels).forEach(([id, label]) => {
+    const count = counts[id] || 0;
+    const pct   = Math.round((count / QUESTIONS.length) * 100);
+    html += `
+      <div class="score-row">
+        <span class="score-label">${label}</span>
+        <span class="score-bar-track">
+          <span class="score-bar-fill" style="width:0%;background:${colors[id]};" data-pct="${pct}"></span>
+        </span>
+        <span class="score-count">${count}</span>
+      </div>`;
+  });
+
+  breakdownEl.innerHTML = html;
+
+  // Animate score bars after render
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 200);
+
+  // Swap screens
+  hide('screen-question');
+  show('screen-results');
+}
+
+function restartQuiz() {
+  hide('screen-results');
+  startQuiz();
+}
+
+// ════════════════════════════════════════════════════════════
+//  SHARE
+// ════════════════════════════════════════════════════════════
+function shareResult() {
+  const name  = qs('#result-name').textContent;
+  const emoji = qs('#result-emoji').textContent;
+  const text  = `${emoji} I got "${name}" on the Vibe Check developer quiz.\nhttps://github.com/portelldx/vibe-check-quiz`;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = qs('#share-toast');
+    toast.textContent = '✓ copied to clipboard';
+    setTimeout(() => { toast.textContent = ''; }, 3000);
+  }).catch(() => {
+    qs('#share-toast').textContent = 'copy manually: ' + name;
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  KEYBOARD NAVIGATION
+// ════════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (qs('#screen-question').style.display === 'none') return;
+
+  const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4 };
+  const idx = keyMap[e.key.toLowerCase()];
+
+  if (idx !== undefined) {
+    const options = document.querySelectorAll('.option');
+    if (options[idx]) options[idx].click();
+  }
+
+  if (e.key === 'Enter' && selected) nextQuestion();
+});
+
+// ════════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════════
+function qs(sel) { return document.querySelector(sel); }
+function show(id) { qs('#' + id).style.display = ''; }
+function hide(id) { qs('#' + id).style.display = 'none'; }
+
+// ════════════════════════════════════════════════════════════
+//  CONSOLE
+// ════════════════════════════════════════════════════════════
+console.log('%c🔍 console.log debugging a quiz about console.log debugging.', 'color:#22d3ee; font-size:14px; font-weight:bold;');
+console.log('%cThe self-awareness is intentional.', 'color:#64748b;');
+console.log('%cPress A/B/C/D/E to select answers. Enter to continue.', 'color:#64748b; font-size:12px;');
+</script>
+
+</body>
+</html>
